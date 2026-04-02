@@ -13,14 +13,14 @@ public enum CommandKind
 public sealed class CommandLineOptions
 {
     private const string Usage = """
-GDLauncherSync
+gdsync
 
 Usage:
-  GDLauncherSync [--help]
-  GDLauncherSync list-instances [--root=<path>] [--config=<path>]
-  GDLauncherSync sync --instance=<selector> [--root=<path>] [--config=<path>]
-  GDLauncherSync list-remote --instance=<selector> [--config=<path>]
-  GDLauncherSync download --instance=<selector> --save=<saveName> [--config=<path>]
+  gdsync [--help]
+  gdsync list-instances [--root=<path>] [--config=<path>]
+  gdsync sync --instance=<selector> [--root=<path>] [--config=<path>]
+  gdsync list-remote --instance=<selector> [--config=<path>]
+  gdsync download --instance=<selector> --save=<saveName> [--config=<path>]
 
 Options:
   -h --help                Show this screen.
@@ -40,12 +40,12 @@ Options:
         IDictionary<string, ValueObject> parsed;
         try
         {
-            parsed = new Docopt().Apply(Usage, args, exit: false, help: false, version: "GDLauncherSync", optionsFirst: false)
+            parsed = new Docopt().Apply(Usage, args, exit: false, help: false, version: "gdsync", optionsFirst: false)
                 ?? throw new ArgumentException("DocOpt did not return parsed arguments.");
         }
         catch (Exception exception)
         {
-            throw new ArgumentException($"Invalid arguments. Use --help to see supported commands. {exception.Message}");
+            throw new ArgumentException($"Invalid arguments. Use gdsync --help to see supported commands. {exception.Message}");
         }
 
         var command = ResolveCommand(parsed);

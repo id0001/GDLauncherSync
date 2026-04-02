@@ -142,7 +142,7 @@ public sealed class GoogleDriveSaveClient : IDriveSaveClient
         var existingFileId = await FindFileIdAsync(driveService, instanceFolderId, remoteFileName, cancellationToken);
 
         await using var stream = File.OpenRead(archivePath);
-        var metadata = new Google.Apis.Drive.v3.Data.File
+        var createMetadata = new Google.Apis.Drive.v3.Data.File
         {
             Name = remoteFileName,
             Parents = [instanceFolderId],
@@ -153,7 +153,7 @@ public sealed class GoogleDriveSaveClient : IDriveSaveClient
         {
             if (existingFileId is null)
             {
-                var createRequest = driveService.Files.Create(metadata, stream, "application/zip");
+                var createRequest = driveService.Files.Create(createMetadata, stream, "application/zip");
                 createRequest.Fields = "id, modifiedTime";
                 createRequest.SupportsAllDrives = true;
                 var progress = await createRequest.UploadAsync(cancellationToken);
@@ -161,7 +161,14 @@ public sealed class GoogleDriveSaveClient : IDriveSaveClient
             }
             else
             {
-                var updateRequest = driveService.Files.Update(metadata, existingFileId, stream, "application/zip");
+                var updateMetadata = new Google.Apis.Drive.v3.Data.File
+                {
+                    Name = remoteFileName,
+                    ModifiedTimeDateTimeOffset = localSave.LastModifiedUtc,
+                    Parents = null
+                };
+
+                var updateRequest = driveService.Files.Update(updateMetadata, existingFileId, stream, "application/zip");
                 updateRequest.Fields = "id, modifiedTime";
                 updateRequest.SupportsAllDrives = true;
                 var progress = await updateRequest.UploadAsync(cancellationToken);

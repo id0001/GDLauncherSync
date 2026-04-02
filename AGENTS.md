@@ -18,11 +18,12 @@
 
 ## Build and run workflow
 - Verified build from repo root:
-  - `dotnet build GDLauncherSync.slnx -nologo -v minimal`
+  - `dotnet build GDLauncherSync.slnx -v minimal`
 - Typical runs from repo root:
   - `dotnet run --project GDLauncherSync/GDLauncherSync.csproj`
   - `dotnet run --project GDLauncherSync/GDLauncherSync.csproj -- --help`
   - `dotnet run --project GDLauncherSync/GDLauncherSync.csproj -- list-instances`
+- Built executable name is `gdsync` (for example: `GDLauncherSync\\bin\\Debug\\net10.0\\gdsync.exe` on Windows debug builds).
 - `appsettings.json` and `appsettings.sample.json` are copied to output; runtime config is loaded from the current directory or executable directory.
 - No `global.json` is present, so the active local SDK controls builds.
 - No test project exists yet.
@@ -36,7 +37,10 @@
 - Local saves are directories, not files. Uploads must zip them first and downloads must extract them back into the instance `saves` folder.
 
 ## Integration points and dependencies
-- NuGet packages currently in use are `Google.Apis.Drive.v3` for Drive file operations.
+- NuGet packages currently in use:
+  - `Google.Apis.Drive.v3` for Drive file operations
+  - `DocoptNet` for command parsing and help text
+  - `Spectre.Console` for interactive CLI UI
 - Config lives in `GDLauncherSync/appsettings.json`:
   - `GdLauncher.RootPath` defaults to `%APPDATA%\gdlauncher_carbon`
   - `GoogleDrive.SavesFolderId` defaults to `Backups\\Minecraft\\GDLauncherSync` and is resolved as a Drive folder ID or nested path
@@ -49,6 +53,7 @@
 - For new features, extend the existing folders instead of collapsing logic back into `Program.cs`.
 - When changing sync rules, verify both local-only and remote-only cases, plus a timestamp conflict where the newer side should win.
 - After edits, run the build command above and at least one `dotnet run ... -- --help` or `list-instances` command from the repo root.
+- For release/docs examples, prefer `gdsync --help`, `gdsync list-instances`, and keep `dotnet run --project ...` examples as equivalent development invocations.
 
 ## Coding style and conventions
 - Follow standard C# conventions for naming, formatting, and file organization.

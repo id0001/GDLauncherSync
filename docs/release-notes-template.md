@@ -13,9 +13,9 @@
 - None.
 
 ## Verification
-- [ ] `dotnet build GDLauncherSync.slnx -nologo -v minimal`
-- [ ] `dotnet run --project GDLauncherSync/GDLauncherSync.csproj -- --help`
-- [ ] `dotnet run --project GDLauncherSync/GDLauncherSync.csproj -- list-instances`
+- [ ] `dotnet build GDLauncherSync.slnx -v minimal`
+- [ ] `gdsync --help` (or `dotnet run --project GDLauncherSync/GDLauncherSync.csproj -- --help`)
+- [ ] `gdsync list-instances` (or `dotnet run --project GDLauncherSync/GDLauncherSync.csproj -- list-instances`)
 
 ## Artifacts
 - [ ] `GDLauncherSync-<version>-win-x64-fdd.zip`

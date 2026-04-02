@@ -1,6 +1,7 @@
 # GDLauncherSync
 
 `GDLauncherSync` is a .NET 10 console application for synchronizing Minecraft save folders from local GDLauncher instances to Google Drive and back again.
+The built executable name is `gdsync`.
 
 ## What it does
 - Scans the GDLauncher data folder for local instances
@@ -51,11 +52,25 @@ The configured Drive root folder will contain a subfolder for each GDLauncher in
 From the repository root:
 
 ```powershell
-dotnet build GDLauncherSync.slnx -nologo -v minimal
+dotnet build GDLauncherSync.slnx -v minimal
 dotnet run --project GDLauncherSync/GDLauncherSync.csproj
 ```
 
+After building in Debug on Windows, the executable is typically at:
+
+`GDLauncherSync\bin\Debug\net10.0\gdsync.exe`
+
 ## CLI commands
+
+```powershell
+gdsync --help
+gdsync list-instances
+gdsync sync --instance 1
+gdsync list-remote --instance 1
+gdsync download --instance 1 --save "My World"
+```
+
+Equivalent project-run commands:
 
 ```powershell
 dotnet run --project GDLauncherSync/GDLauncherSync.csproj -- --help
@@ -88,6 +103,6 @@ powershell -ExecutionPolicy Bypass -File .\scripts\release.ps1 -Version v0.1.1 -
 
 ## Instructions for testing
 Run the following test commands to verify functionality after every build:
-- dotnet run --project GDLauncherSync/GDLauncherSync.csproj -- --help
-- dotnet run --project GDLauncherSync/GDLauncherSync.csproj -- list-instances
-- dotnet run --project GDLauncherSync/GDLauncherSync.csproj -- sync --instance 1
+- gdsync --help
+- gdsync list-instances
+- gdsync sync --instance 1
