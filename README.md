@@ -52,17 +52,35 @@ From the repository root:
 
 ```powershell
 dotnet build GDLauncherSync.slnx -nologo -v minimal
- dotnet run --project GDLauncherSync/GDLauncherSync.csproj
+dotnet run --project GDLauncherSync/GDLauncherSync.csproj
 ```
 
 ## CLI commands
 
 ```powershell
- dotnet run --project GDLauncherSync/GDLauncherSync.csproj -- --help
- dotnet run --project GDLauncherSync/GDLauncherSync.csproj -- list-instances
- dotnet run --project GDLauncherSync/GDLauncherSync.csproj -- sync --instance 1
- dotnet run --project GDLauncherSync/GDLauncherSync.csproj -- list-remote --instance 1
- dotnet run --project GDLauncherSync/GDLauncherSync.csproj -- download --instance 1 --save "My World"
+dotnet run --project GDLauncherSync/GDLauncherSync.csproj -- --help
+dotnet run --project GDLauncherSync/GDLauncherSync.csproj -- list-instances
+dotnet run --project GDLauncherSync/GDLauncherSync.csproj -- sync --instance 1
+dotnet run --project GDLauncherSync/GDLauncherSync.csproj -- list-remote --instance 1
+dotnet run --project GDLauncherSync/GDLauncherSync.csproj -- download --instance 1 --save "My World"
+```
+
+## Release workflow
+
+- Use `docs/release-notes-template.md` as the notes checklist for each version.
+- Use `scripts/release.ps1` to build, publish, package, and upload release assets.
+
+Example for the next patch release:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\release.ps1 -Version v0.1.1
+```
+
+Useful dry-run options:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\release.ps1 -Version v0.1.1 -SkipUpload
+powershell -ExecutionPolicy Bypass -File .\scripts\release.ps1 -Version v0.1.1 -SkipPublish -SkipUpload
 ```
 
 ## Notes
