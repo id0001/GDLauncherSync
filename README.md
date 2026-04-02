@@ -10,23 +10,6 @@ The built executable name is `gdsync`.
 - Synchronizes local save folders and Google Drive zip archives using the newest modification timestamp
 - Downloads remote saves by unzipping them back into the local instance `saves` folder
 
-## Product requirements
-- App remains a .NET console application (`GDLauncherSync/GDLauncherSync.csproj`, target `net10.0`).
-- Discover GDLauncher instances from configurable `GdLauncher.RootPath` (default `%APPDATA%\gdlauncher_carbon`).
-- Let users choose instances interactively and via CLI commands.
-- Synchronize saves between local instance saves and Google Drive.
-- Compare local/remote save modification times to choose upload, download, or skip.
-- Local saves are directories that must be zipped before upload and unzipped on download.\
-- Local save directories are zipped before upload and extracted after download.
-- Synchronization compares local folder timestamps against Google Drive file modified times with a small tolerance to avoid noisy re-syncs.
-- If the configured GDLauncher folder does not exist, the app will simply report that no instances were found.
-
-## Required nuget packages
-- `Google.Apis.Drive.v3` for Google Drive API interactions
-- `DocoptNet` for CLI parsing and help generation
-- `spectre.console` for interactive console UI and prompts
-No other packages must be used.
-
 ## Configuration
 The app reads `GDLauncherSync/appsettings.json`.
 
@@ -101,8 +84,6 @@ powershell -ExecutionPolicy Bypass -File .\scripts\release.ps1 -Version v0.1.1 -
 ## Notes
 - Interactive mode is sync-focused; use CLI commands for `list-remote` and `download`.
 
-## Instructions for testing
-Run the following test commands to verify functionality after every build:
-- gdsync --help
-- gdsync list-instances
-- gdsync sync --instance 1
+## Development notes
+- Contributor and AI-agent implementation rules live in `AGENTS.md`.
+- Copilot-specific coding instructions live in `.github/copilot-instructions.md`.
