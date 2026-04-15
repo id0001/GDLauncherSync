@@ -57,9 +57,13 @@ public class LocalDriveService
     public async Task UnpackAsync(LocalInstance instance, RemoteSaveArchive remoteSave, Stream contentStream,
         CancellationToken cancellationToken = default)
     {
-        var savesPath = Path.Combine(instance.Path, "instance", "saves");
-        var folderPath = Path.Combine(savesPath, remoteSave.Name);
-        await ZipFile.ExtractToDirectoryAsync(contentStream, folderPath, cancellationToken);
-        Directory.SetLastWriteTimeUtc(folderPath, remoteSave.LastModified);
+        var rootPath = Path.Combine(instance.Path, "instance", "saves");
+        var saveFolderPath = Path.Combine(rootPath, remoteSave.Name);
+        
+        if(Directory.Exists(saveFolderPath))
+            Directory.Delete(saveFolderPath, true);
+        
+        await ZipFile.ExtractToDirectoryAsync(contentStream, saveFolderPath, cancellationToken);
+        Directory.SetLastWriteTimeUtc(saveFolderPath, remoteSave.LastModified);
     }
 }
