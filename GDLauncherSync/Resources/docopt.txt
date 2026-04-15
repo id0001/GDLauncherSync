@@ -1,0 +1,13 @@
+﻿GDLauncher sync
+
+Usage:
+  gdsync
+  gdsync --help
+  gdsync --version
+  gdsync sync <instance>
+  gdsync list [local]
+  gdsync list remote
+
+Options:
+  -h --help     Show this screen.
+  --version     Show version.
