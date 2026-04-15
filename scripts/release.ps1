@@ -1,7 +1,4 @@
 param(
-    [Parameter(Mandatory = $true)]
-    [string]$Version,
-
     [string]$Configuration = "Release",
 
     [switch]$SkipPublish,
@@ -10,22 +7,46 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-if (-not $Version.StartsWith("v")) {
-    throw "Version must start with 'v' (example: v0.1.1)."
-}
-
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $projectPath = Join-Path $repoRoot "GDLauncherSync/GDLauncherSync.csproj"
-$stagingRoot = Join-Path $env:TEMP "GDLauncherSync-release-$Version"
+$ghPath = "C:\Program Files\GitHub CLI\gh.exe"
+
+function Get-ProjectVersion {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$ProjectPath
+    )
+
+    [xml]$project = Get-Content -Path $ProjectPath
+    $version = $project.Project.PropertyGroup |
+        Where-Object { $_.Version } |
+        Select-Object -ExpandProperty Version -First 1
+
+    if ([string]::IsNullOrWhiteSpace($version)) {
+        throw "No <Version> value found in '$ProjectPath'."
+    }
+
+    return $version.Trim()
+}
+
+$projectVersion = Get-ProjectVersion -ProjectPath $projectPath
+$releaseTag = "v$projectVersion"
+
+Write-Host "Release  : $releaseTag"
+Write-Host "Config   : $Configuration"
+Write-Host "Publish  : $(-not $SkipPublish)"
+Write-Host "Upload   : $(-not $SkipUpload)"
+Write-Host ""
+
+$stagingRoot = Join-Path $env:TEMP "GDLauncherSync-release-$releaseTag"
 $publishFdd = Join-Path $stagingRoot "publish-win-x64-fdd"
 $publishSc = Join-Path $stagingRoot "publish-win-x64-sc"
-$zipFdd = Join-Path $stagingRoot "GDLauncherSync-$Version-win-x64-fdd.zip"
-$zipSc = Join-Path $stagingRoot "GDLauncherSync-$Version-win-x64-sc.zip"
-$ghPath = "C:\Program Files\GitHub CLI\gh.exe"
+$zipFdd = Join-Path $stagingRoot "GDLauncherSync-$releaseTag-win-x64-fdd.zip"
+$zipSc = Join-Path $stagingRoot "GDLauncherSync-$releaseTag-win-x64-sc.zip"
 
 Push-Location $repoRoot
 try {
-    dotnet build "GDLauncherSync.slnx" -nologo -v minimal
+    dotnet build "GDLauncherSync.slnx" -c $Configuration -nologo -v minimal
 
     if (-not $SkipPublish) {
         if (Test-Path $stagingRoot) {
@@ -34,8 +55,8 @@ try {
 
         New-Item -ItemType Directory -Path $stagingRoot | Out-Null
 
-        dotnet publish $projectPath -c $Configuration -r win-x64 --self-contained false -o $publishFdd
-        dotnet publish $projectPath -c $Configuration -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o $publishSc
+        dotnet publish $projectPath -c $Configuration -r win-x64 --self-contained false -p:DebugSymbols=false -o $publishFdd
+        dotnet publish $projectPath -c $Configuration -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugSymbols=false -o $publishSc
 
         Compress-Archive -Path (Join-Path $publishFdd "*") -DestinationPath $zipFdd -Force
         Compress-Archive -Path (Join-Path $publishSc "*") -DestinationPath $zipSc -Force
@@ -46,9 +67,9 @@ try {
             throw "GitHub CLI not found at '$ghPath'."
         }
 
-        & $ghPath release create $Version --target main --title $Version --generate-notes
-        & $ghPath release upload $Version $zipFdd $zipSc --clobber
-        & $ghPath release view $Version --json url,assets
+        & $ghPath release create $releaseTag --target main --title $releaseTag --generate-notes
+        & $ghPath release upload $releaseTag $zipFdd $zipSc --clobber
+        & $ghPath release view $releaseTag --json url,assets
     }
 }
 finally {

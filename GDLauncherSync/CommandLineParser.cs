@@ -5,13 +5,13 @@ using GDLauncherSync.Resources;
 
 namespace GDLauncherSync;
 
-public sealed record CommandLineParser(string Version)
+public sealed record CommandLineParser
 {
     public async Task<Command> ParseAsync(string[] args)
     {
         var usage = await ResourceLoader.ReadDocOpt();
         return Docopt.CreateParser(usage)
-            .WithVersion($"GDLauncher sync {Version}")
+            .WithVersion($"GDLauncher sync {AppVersion.Current}")
             .Parse(args)
             .Match(Resolve,
                 result => new HelpCommand(result.Help),

@@ -1,10 +1,8 @@
 ﻿using GDLauncherSync;
 
-const string Version = "0.3.0";
-
 try
 {
-    var parser = new CommandLineParser(Version);
+    var parser = new CommandLineParser();
     var command = await parser.ParseAsync(args);
     return await command.InvokeAsync();
 }

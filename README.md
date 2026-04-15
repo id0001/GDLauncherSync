@@ -67,19 +67,20 @@ dotnet run --project GDLauncherSync/GDLauncherSync.csproj -- sync "My instance n
 ## Release workflow
 
 - Use `docs/release-notes-template.md` as the notes checklist for each version.
-- Use `scripts/release.ps1` to build, publish, package, and upload release assets.
+- Bump `<Version>` in `GDLauncherSync/GDLauncherSync.csproj` before cutting a release.
+- Use `scripts/release.ps1` to build, publish, package, and upload release assets using that project version.
 
 Example for the next patch release:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\release.ps1 -Version v0.3.0
+powershell -ExecutionPolicy Bypass -File .\scripts\release.ps1
 ```
 
 Useful dry-run options:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\release.ps1 -Version v0.3.0 -SkipUpload
-powershell -ExecutionPolicy Bypass -File .\scripts\release.ps1 -Version v0.3.0 -SkipPublish -SkipUpload
+powershell -ExecutionPolicy Bypass -File .\scripts\release.ps1 -SkipUpload
+powershell -ExecutionPolicy Bypass -File .\scripts\release.ps1 -SkipPublish -SkipUpload
 ```
 
 ## Notes
