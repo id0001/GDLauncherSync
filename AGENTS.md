@@ -37,7 +37,14 @@
 - Run CLI from source: `dotnet run --project GDLauncherSync/GDLauncherSync.csproj -- <args>`.
 - Help/usage behavior is driven by `Resources/docopt.txt`; update both parser expectations and usage text together.
 - Debug errors show full exception only in `DEBUG`; release path prints message (`Program.cs`).
+
+## Release process
 - Release automation is in `scripts/release.ps1` (build, publish FDD + self-contained, zip, optional GitHub release upload via `gh.exe`).
+- Always commit and push all remaining changes before running release script.
+- Always update the version in `GDLauncherSync/GDLauncherSync.csproj` before running release script if it has not changed yet.
+- For small changes increase the patch version (e.g., 1.0.0 -> 1.0.1); 
+- For larger changes change minor version (e.g., 1.0.0 -> 1.1.0). When changing the minor version, also set the patch version to 0 (e.g., 1.0.1 -> 1.1.0).
+- Major version bumps are not allowed unless done by a human.
 
 ## Conventions and Editing Notes for Agents
 - Keep command classes thin; put cross-command sync behavior in `Command`/services, not duplicated in individual commands.
@@ -54,4 +61,4 @@
 - Keep methods focused and concise; if a method exceeds ~20 lines, consider refactoring into smaller helper methods.
 - Use expression methods for simple one-liners where it enhances readability (e.g., `public bool IsGreaterWithTolerance(DateTimeUtc other, TimeSpan tolerance) => ...`).
 - Use expression methods for simple getter properties in models (e.g., `public string ZipFileName => $"{Name}.zip";` in `Save`).
-- Use `var` for local variable declarations when the type is clear from the right-hand side (e.g., `var instanceFolderId = await GetOrCreateInstanceFolderId(instance.Name);
+- Use `var` for local variable declarations when the type is clear from the right-hand side (e.g., `var instanceFolderId = await GetOrCreateInstanceFolderId(instance.Name);`).
