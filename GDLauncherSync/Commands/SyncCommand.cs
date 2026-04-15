@@ -8,11 +8,12 @@ public sealed record SyncCommand(string InstanceName) : Command
     public override async Task<ExitCode> InvokeAsync()
     {
         var appSettings = await AppSettings.LoadAsync();
-        var localDrive = new LocalDriveService(appSettings.GDLauncher);
+        var localDrive = new LocalDriveService(appSettings.GdLauncher);
         var googleDrive = await GoogleDriveService.CreateAsync(appSettings.GoogleDrive);
 
         var localInstances = localDrive.GetInstances();
-        var instance = localInstances.FirstOrDefault(x => x.Name.Equals(InstanceName, StringComparison.OrdinalIgnoreCase))
+        var instance =
+            localInstances.FirstOrDefault(x => x.Name.Equals(InstanceName, StringComparison.OrdinalIgnoreCase))
             ?? throw new InvalidOperationException($"Instance not found locally: {InstanceName}");
 
         var localSaves = localDrive.GetSaves(instance);

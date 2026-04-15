@@ -9,7 +9,7 @@ public sealed record InteractiveSyncCommand : Command
     public override async Task<ExitCode> InvokeAsync()
     {
         var appSettings = await AppSettings.LoadAsync();
-        var localDrive = new LocalDriveService(appSettings.GDLauncher);
+        var localDrive = new LocalDriveService(appSettings.GdLauncher);
         var googleDrive = await GoogleDriveService.CreateAsync(appSettings.GoogleDrive);
 
         var instances = localDrive.GetInstances();

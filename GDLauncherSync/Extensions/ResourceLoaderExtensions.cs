@@ -6,6 +6,7 @@ public static class ResourceLoaderExtensions
 {
     extension(ResourceLoader)
     {
-        public static async Task<string> ReadDocOpt() => await ResourceLoader.ReadStringAsync("GDLauncherSync.Resources.docopt.txt");
+        public static async Task<string> ReadDocOpt() =>
+            await ResourceLoader.ReadStringAsync("GDLauncherSync.Resources.docopt.txt");
     }
 }

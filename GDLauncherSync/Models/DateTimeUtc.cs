@@ -1,10 +1,12 @@
-﻿namespace GDLauncherSync.Models;
+﻿using System.Globalization;
+
+namespace GDLauncherSync.Models;
 
 public readonly record struct DateTimeUtc
 {
     private readonly DateTime _value;
 
-    public DateTimeUtc(DateTime value)
+    private DateTimeUtc(DateTime value)
     {
         if (value.Kind != DateTimeKind.Utc)
             throw new ArgumentException("DateTime must be in UTC", nameof(value));
@@ -18,7 +20,7 @@ public readonly record struct DateTimeUtc
     public static bool IsLessWithTolerance(DateTimeUtc left, DateTimeUtc right, TimeSpan tolerance) =>
         left._value < right._value.Subtract(tolerance);
 
-    public override string ToString() => _value.ToString();
+    public override string ToString() => _value.ToString(CultureInfo.InvariantCulture);
 
     public static implicit operator DateTime(DateTimeUtc dateTimeUtc) => dateTimeUtc._value;
     public static implicit operator DateTimeUtc(DateTime dateTime) => new(dateTime);

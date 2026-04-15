@@ -1,6 +1,6 @@
-﻿using GDLauncherSync.Models;
+﻿using System.IO.Compression;
+using GDLauncherSync.Models;
 using GDLauncherSync.Models.Config;
-using System.IO.Compression;
 
 namespace GDLauncherSync.Services;
 
@@ -10,7 +10,7 @@ public class LocalDriveService
 
     private readonly string _rootPath;
 
-    public LocalDriveService(GDLauncherConfig config)
+    public LocalDriveService(GdLauncherConfig config)
     {
         if (string.IsNullOrWhiteSpace(config.RootPath))
             throw new InvalidOperationException("GDLauncher root path is not set in the configuration.");
@@ -20,10 +20,11 @@ public class LocalDriveService
 
     public IReadOnlyList<LocalInstance> GetInstances()
     {
-        string instancesFolderPath = Path.Combine(_rootPath, InstancesPath);
+        var instancesFolderPath = Path.Combine(_rootPath, InstancesPath);
 
         if (!Directory.Exists(instancesFolderPath))
-            throw new InvalidOperationException(@"Unable to find local instances. Expected path: " + instancesFolderPath);
+            throw new InvalidOperationException(
+                @"Unable to find local instances. Expected path: " + instancesFolderPath);
 
         return Directory.EnumerateDirectories(instancesFolderPath)
             .Select(dir => new DirectoryInfo(dir))
@@ -34,7 +35,7 @@ public class LocalDriveService
 
     public IReadOnlyList<LocalSaveFolder> GetSaves(LocalInstance instance)
     {
-        string savesPath = Path.Combine(instance.Path, "instance", "saves");
+        var savesPath = Path.Combine(instance.Path, "instance", "saves");
         if (!Directory.Exists(savesPath))
             return [];
 
@@ -53,10 +54,11 @@ public class LocalDriveService
         return memoryStream;
     }
 
-    public async Task UnpackAsync(LocalInstance instance, RemoteSaveArchive remoteSave, Stream contentStream, CancellationToken cancellationToken = default)
+    public async Task UnpackAsync(LocalInstance instance, RemoteSaveArchive remoteSave, Stream contentStream,
+        CancellationToken cancellationToken = default)
     {
-        string savesPath = Path.Combine(instance.Path, "instance", "saves");
-        string folderPath = Path.Combine(savesPath, remoteSave.Name);
+        var savesPath = Path.Combine(instance.Path, "instance", "saves");
+        var folderPath = Path.Combine(savesPath, remoteSave.Name);
         await ZipFile.ExtractToDirectoryAsync(contentStream, folderPath, cancellationToken);
         Directory.SetLastWriteTimeUtc(folderPath, remoteSave.LastModified);
     }

@@ -12,9 +12,7 @@ public sealed record ListRemoteCommand : Command
 
         var instances = await googleDrive.GetInstancesAsync();
         foreach (var (index, instance) in instances.Index())
-        {
             AnsiConsole.MarkupLine($"[gray]{index + 1,2}.[/] {instance.Name}");
-        }
 
         return new ExitCode.Success();
     }

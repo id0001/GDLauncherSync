@@ -20,12 +20,12 @@ public abstract record Command
         var names = localLookup.Keys.Union(remoteLookup.Keys, StringComparer.OrdinalIgnoreCase).ToHashSet();
 
         AnsiConsole.WriteLine();
-        AnsiConsole.MarkupLine($"[yellow]Starting synchronization...[/]");
+        AnsiConsole.MarkupLine("[yellow]Starting synchronization...[/]");
         AnsiConsole.WriteLine();
         await AnsiConsole
             .Status()
             .Spinner(Spinner.Known.Dots)
-            .StartAsync($"Synchronizing saves for {Markup.Escape(instance.Name)}...", async ctx =>
+            .StartAsync($"Synchronizing saves for {Markup.Escape(instance.Name)}...", async _ =>
             {
                 foreach (var name in names)
                 {
@@ -35,33 +35,51 @@ public abstract record Command
                     if (localSave is null && remoteSave is null)
                         continue;
 
-                    if ((localSave is { } && remoteSave is null) || (localSave is { } && remoteSave is { } && DateTimeUtc.IsGreaterWithTolerance(localSave.LastModified, remoteSave.LastModified, Tolerance)))
+                    if ((localSave is not null && remoteSave is null) || (localSave is not null &&
+                                                                          remoteSave is not null &&
+                                                                          DateTimeUtc.IsGreaterWithTolerance(
+                                                                              localSave.LastModified,
+                                                                              remoteSave.LastModified, Tolerance)))
                     {
                         using (var stream = await localDrive.PackAsync(localSave))
+                        {
                             await googleDrive.UploadAsync(instance, localSave, stream);
+                        }
 
-                        AnsiConsole.MarkupLine($" - [blue]{Markup.Escape(localSave.Name)}[/] [green]{Markup.Escape("==>")}[/] Uploaded newer local save to Google Drive.");
+                        AnsiConsole.MarkupLine(
+                            $" - [blue]{Markup.Escape(localSave.Name)}[/] [green]{Markup.Escape("==>")}[/] Uploaded newer local save to Google Drive.");
                     }
-                    else if ((localSave is null && remoteSave is { }) || (localSave is { } && remoteSave is { } && DateTimeUtc.IsLessWithTolerance(localSave.LastModified, remoteSave.LastModified, Tolerance)))
+                    else if ((localSave is null && remoteSave is not null) || (localSave is not null &&
+                                                                               remoteSave is not null &&
+                                                                               DateTimeUtc.IsLessWithTolerance(
+                                                                                   localSave.LastModified,
+                                                                                   remoteSave.LastModified, Tolerance)))
                     {
                         using (var stream = await googleDrive.DownloadAsync(remoteSave))
+                        {
                             await localDrive.UnpackAsync(instance, remoteSave, stream);
+                        }
 
-                        AnsiConsole.MarkupLine($" - [blue]{Markup.Escape(remoteSave.Name)}[/] [green]{Markup.Escape("<==")}[/] Downloaded newer Google Drive save to the local instance.");
+                        AnsiConsole.MarkupLine(
+                            $" - [blue]{Markup.Escape(remoteSave.Name)}[/] [green]{Markup.Escape("<==")}[/] Downloaded newer Google Drive save to the local instance.");
                     }
                     else
-                        AnsiConsole.MarkupLine($" - [blue]{Markup.Escape(localSave!.Name)}[/] [green]{Markup.Escape("---")}[/] Local and Google Drive copies are already in sync.");
+                    {
+                        AnsiConsole.MarkupLine(
+                            $" - [blue]{Markup.Escape(localSave!.Name)}[/] [green]{Markup.Escape("---")}[/] Local and Google Drive copies are already in sync.");
+                    }
                 }
             });
 
         AnsiConsole.WriteLine();
-        AnsiConsole.MarkupLine($"[yellow]Synchronization complete.[/]");
+        AnsiConsole.MarkupLine("[yellow]Synchronization complete.[/]");
     }
 }
 
 public abstract record ExitCode
 {
     private readonly int _code;
+
     protected ExitCode(int code)
     {
         _code = code;
@@ -70,5 +88,6 @@ public abstract record ExitCode
     public static implicit operator int(ExitCode exitCode) => exitCode._code;
 
     public record Success() : ExitCode(0);
+
     public record Failure() : ExitCode(1);
 }

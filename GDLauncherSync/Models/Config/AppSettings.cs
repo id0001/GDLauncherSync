@@ -8,17 +8,15 @@ public record AppSettings
 
     private static JsonSerializerOptions JsonSerializerOptions => new()
     {
-        WriteIndented = true,
+        WriteIndented = true
     };
 
-    public GDLauncherConfig GDLauncher { get; init; } = new GDLauncherConfig();
-    public GoogleDriveConfig GoogleDrive { get; init; } = new GoogleDriveConfig();
+    public GdLauncherConfig GdLauncher { get; init; } = new();
+    public GoogleDriveConfig GoogleDrive { get; init; } = new();
 
     public async Task SaveAsync()
     {
-        await EnsureAppSettingsExistsAsync();
-
-        using FileStream stream = File.Create(FileName);
+        using var stream = File.Create(FileName);
         await JsonSerializer.SerializeAsync(stream, this, JsonSerializerOptions);
     }
 
@@ -26,9 +24,9 @@ public record AppSettings
     {
         await EnsureAppSettingsExistsAsync();
 
-        using FileStream stream = File.OpenRead(FileName);
+        using var stream = File.OpenRead(FileName);
         var appSettings = await JsonSerializer.DeserializeAsync<AppSettings>(stream, JsonSerializerOptions)
-            ?? throw new InvalidOperationException("Unable to load app settings.");
+                          ?? throw new InvalidOperationException("Unable to load app settings.");
 
         return appSettings;
     }
