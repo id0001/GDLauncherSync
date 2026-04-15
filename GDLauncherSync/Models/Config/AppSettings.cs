@@ -5,6 +5,7 @@ namespace GDLauncherSync.Models.Config;
 public record AppSettings
 {
     private const string FileName = "appsettings.json";
+    private static string SettingsFilePath => Path.Combine(AppContext.BaseDirectory, FileName);
 
     private static JsonSerializerOptions JsonSerializerOptions => new()
     {
@@ -16,7 +17,7 @@ public record AppSettings
 
     public async Task SaveAsync()
     {
-        using var stream = File.Create(FileName);
+        using var stream = File.Create(SettingsFilePath);
         await JsonSerializer.SerializeAsync(stream, this, JsonSerializerOptions);
     }
 
@@ -24,7 +25,7 @@ public record AppSettings
     {
         await EnsureAppSettingsExistsAsync();
 
-        using var stream = File.OpenRead(FileName);
+        using var stream = File.OpenRead(SettingsFilePath);
         var appSettings = await JsonSerializer.DeserializeAsync<AppSettings>(stream, JsonSerializerOptions)
                           ?? throw new InvalidOperationException("Unable to load app settings.");
 
@@ -33,7 +34,7 @@ public record AppSettings
 
     private static async Task EnsureAppSettingsExistsAsync()
     {
-        if (File.Exists(FileName))
+        if (File.Exists(SettingsFilePath))
             return;
 
         await new AppSettings().SaveAsync();

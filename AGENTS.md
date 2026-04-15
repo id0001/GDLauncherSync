@@ -24,9 +24,10 @@
 - Download path: `GoogleDriveService.DownloadAsync` -> `LocalDriveService.UnpackAsync`; unpack then sets folder `LastWriteTimeUtc` to remote modified time.
 - Remote instance folder is keyed by instance name; created on demand (`GetOrCreateInstanceFolderId`).
 - App config file auto-creates if missing (`AppSettings.EnsureAppSettingsExistsAsync`).
+- `appsettings.json` must be resolved from the executable directory (`Path.Combine(AppContext.BaseDirectory, "appsettings.json")`), not the process working directory.
 
 ## Configuration and External Integrations
-- Runtime config is `GDLauncherSync/appsettings.json` (`GDLauncherConfig`, `GoogleDriveConfig`).
+- Runtime config path is executable-relative via `AppContext.BaseDirectory` (file name: `appsettings.json`).
 - Environment variables in paths are expected and expanded in services (e.g., `%APPDATA%`, `%USERPROFILE%`).
 - Google auth uses OAuth desktop flow and local token cache (`GoogleDriveService.CreateAsync`, `GoogleWebAuthorizationBroker`).
 - Key dependencies: `docopt.net`, `Spectre.Console`, `Google.Apis.Drive.v3` (`GDLauncherSync/GDLauncherSync.csproj`).
