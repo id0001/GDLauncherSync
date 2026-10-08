@@ -1,13 +1,14 @@
 ﻿GDLauncher sync
 
 Usage:
-  gdsync
-  gdsync --help
-  gdsync --version
-  gdsync sync <instance>
-  gdsync list [local]
-  gdsync list remote
+  gdsync [--log]
+  gdsync --help [--log]
+  gdsync --version [--log]
+  gdsync sync <instance> [--log]
+  gdsync list [local] [--log]
+  gdsync list remote [--log]
 
 Options:
   -h --help     Show this screen.
   --version     Show version.
+  --log         Write output and errors to a log file in the system temp directory.

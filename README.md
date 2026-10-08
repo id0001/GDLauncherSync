@@ -52,6 +52,7 @@ gdsync list
 gdsync list local
 gdsync list remote
 gdsync sync "My instance name"
+gdsync --log sync "My instance name"
 ```
 
 Equivalent project-run commands:
@@ -63,6 +64,8 @@ dotnet run --project GDLauncherSync/GDLauncherSync.csproj -- list local
 dotnet run --project GDLauncherSync/GDLauncherSync.csproj -- list remote
 dotnet run --project GDLauncherSync/GDLauncherSync.csproj -- sync "My instance name"
 ```
+
+Pass `--log` to any command (or the interactive mode) to also write console output and errors to a timestamped `.log` file in the system temp directory under `gdsync`.
 
 ## Release workflow
 

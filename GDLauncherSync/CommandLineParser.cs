@@ -7,21 +7,28 @@ namespace GDLauncherSync;
 
 public sealed record CommandLineParser
 {
-    public async Task<Command> ParseAsync(string[] args)
+    public async Task<ParsedCommand> ParseAsync(string[] args)
     {
         var usage = await ResourceLoader.ReadDocOpt();
         return Docopt.CreateParser(usage)
-            .WithVersion($"GDLauncher sync {AppVersion.Current}")
+            .DisableHelp()
             .Parse(args)
-            .Match(Resolve,
-                result => new HelpCommand(result.Help),
-                result => new VersionCommand(result.Version),
-                result => new ErrorCommand(result.Usage)
+            .Match(
+                parsedArgs => new ParsedCommand(
+                    Resolve(parsedArgs, usage),
+                    parsedArgs["--log"].IsTrue),
+                result => new ParsedCommand(new ErrorCommand(result.Usage), false)
             );
     }
 
-    private static Command Resolve(IDictionary<string, ArgValue> args)
+    private static Command Resolve(IDictionary<string, ArgValue> args, string usage)
     {
+        if (args["--help"].IsTrue)
+            return new HelpCommand(usage);
+
+        if (args["--version"].IsTrue)
+            return new VersionCommand($"GDLauncher sync {AppVersion.Current}");
+
         if (args["sync"].IsTrue)
             return new SyncCommand(args["<instance>"].ToString());
 
@@ -36,3 +43,5 @@ public sealed record CommandLineParser
         return new InteractiveSyncCommand();
     }
 }
+
+public sealed record ParsedCommand(Command Command, bool LogEnabled);
